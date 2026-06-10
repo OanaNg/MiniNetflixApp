@@ -1,0 +1,60 @@
+﻿@model IEnumerable<MiniNetflix.Models.Movie>
+
+<div class="row">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Movies</h2>
+
+        <form method="get" class="d-flex" style="gap: 10px;">
+            <select name="genre" class="form-select form-select-sm" style="width: 150px;">
+                <option value="">All</option>
+                <option value="Drama">Drama</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Animation">Animation</option>
+                <option value="Action">Action</option>
+                <option value="Romance">Romance</option>
+                <option value="Psychological Horror">Psychological Horror</option>
+                <option value="Horror">Horror</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        </form>
+    </div>
+
+    @foreach (var movie in Model)
+    {
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm" style="height: 100%; position: relative;">
+
+                @* ❤️ INIMIOARA *@
+                @if (User.IsInRole("User"))
+                {
+                    bool isFavorite = ViewBag.FavoriteIds.Contains(movie.Id);
+
+                    <form asp-controller="Favorites" asp-action="Toggle" method="post"
+                          style="position:absolute; top:10px; right:10px; z-index:10;">
+                        
+                        <input type="hidden" name="movieId" value="@movie.Id" />
+
+                        <button type="submit" style="background:none; border:none; font-size:28px;">
+                            @(isFavorite ? "❤️" : "🤍")
+                        </button>
+                    </form>
+                }
+
+                <img src="@movie.ImageUrl" class="card-img-top" alt="@movie.Title" style="height: 350px; object-fit: cover;" />
+
+                <div class="card-body">
+                    <h5 class="card-title">@movie.Title</h5>
+                    <p class="card-text text-muted">@movie.Genre • @movie.ReleaseYear</p>
+                    <p class="card-text"><strong>⭐ @movie.Rating</strong></p>
+
+                    <a href="/Movies/Details/@movie.Id" class="btn btn-primary btn-sm">Details</a>
+                    <a href="/Movies/Edit/@movie.Id" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="/Movies/Delete/@movie.Id" class="btn btn-danger btn-sm">Delete</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<a href="/Movies/Create" class="btn btn-success mt-3">Add New Movie</a>
